@@ -1,919 +1,351 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Centro Recreativo Sardina · POS</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#14110f">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{
+ --bg:#0f0d0b;
+ --sf:#1a1512;
+ --sf2:#2a2118;
+ --card:#382c20;
+ --bd:#5a4626;
+ --tx:#f5efe6;
+ --mute:#b3a594;
+ --gold:#f2b705;
+ --gold-tx:#161108;
+ --ok:#34c759;
+ --bad:#ff5b5b;
+}
+/* Globito contador en botones de navegación */
+.nav-btn { position: relative; }
+.badge-pedido {
+ position: absolute;
+ top: 2px;
+ right: 8px;
+ background: #ef4444;
+ color: #fff;
+ font-size: 11px;
+ font-weight: bold;
+ min-width: 18px;
+ height: 18px;
+ line-height: 18px;
+ text-align: center;
+ border-radius: 999px;
+ padding: 0 5px;
+ box-shadow: 0 0 0 2px #111;
+}
 
-  <title>POS - Centro Recreativo Sardina</title>
-<link rel="manifest" href="./manifest.json" />
-  <meta name="theme-color" content="#0f172a" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
-  <link rel="apple-touch-icon" href="./icon-192.png" />
-  
-  <style>
-    :root {
-      --bg: #f1f5f9;
-      --card: #ffffff;
-      --primary: #0f172a;
-      --accent: #0284c7;
-      --green: #16a34a;
-      --yellow: #eab308;
-      --red: #dc2626;
-      --muted: #64748b;
-      --border: #cbd5e1;
-    }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: #0f172a; }
+/* Mesa con pedido nuevo pendiente de ver */
+.mesa-nueva {
+ border: 2px solid #f59e0b !important;
+ box-shadow: 0 0 12px rgba(245, 158, 11, 0.45);
+ animation: pulsoMesa 1.5s infinite;
+}
+@keyframes pulsoMesa {
+ 0%, 100% { transform: scale(1); }
+ 50% { transform: scale(1.02); }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-size:15px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:520px;margin:0 auto;padding:0 8px 84px}
 
-    header {
-      background: var(--primary);
-      color: #fff;
-      padding: 12px 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-    header h1 { margin: 0; font-size: 1.1rem; }
-    .nav-tabs { display: flex; gap: 6px; }
-    .nav-tabs button {
-      background: #1e293b;
-      color: #fff;
-      border: none;
-      padding: 8px 14px;
-      border-radius: 6px;
-      cursor: pointer;
-      font-weight: 600;
-      font-size: 0.9rem;
-    }
-    .nav-tabs button.active { background: var(--accent); }
+.top-sticky{position:sticky;top:0;z-index:20;background:var(--bg);padding:8px 0 6px;border-bottom:1px solid #2b221a}
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.hdr h1{font-size:16px;margin:0;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hdr .tot{font-size:17px;font-weight:700;color:var(--gold);white-space:nowrap}
+.btn{background:var(--gold);color:var(--gold-tx);border:0;border-radius:10px;padding:10px 12px;font-weight:700;width:100%;font-size:14px}
+.btn.sec{background:transparent;color:var(--gold);border:1.5px solid var(--gold)}
+.btn.sm{padding:7px 10px;font-size:13px;border-radius:8px;width:auto}
+.btn.bad{background:var(--bad);color:#fff}
+.btn.ok{background:var(--ok);color:#08180d}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:6px}
+.sel{width:100%;background:#1e1915;border:1px solid #3c3127;border-radius:10px;padding:8px 10px;margin-bottom:6px;font-size:14px}
 
-    .container { padding: 12px; max-width: 1200px; margin: 0 auto; }
-    .hidden { display: none !important; }
+.split{display:grid;grid-template-columns:86px minmax(0,1fr);gap:0;margin:10px 0}
+.cats{align-self:start;position:sticky;top:178px}
+.cats button{display:block;width:100%;text-align:left;background:#181411;border:0;border-left:4px solid transparent;padding:11px 6px;font-size:12px;font-weight:600;margin-bottom:3px;border-radius:8px 0 0 8px;color:var(--mute);line-height:1.2}
+.cats button.on{background:var(--sf2);border-left-color:var(--gold);color:var(--gold);box-shadow:inset 0 1px 0 var(--bd),inset 0 -1px 0 var(--bd)}
+.panel-prod{background:var(--sf2);border:1px solid var(--bd);border-radius:0 10px 10px 10px;padding:8px;min-height:220px}
+.pr{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;background:var(--card);border:1px solid #524130;border-radius:8px;padding:9px 8px;margin-bottom:6px;text-align:left}
+.pr:last-child{margin-bottom:0}
+.pr-info{min-width:0;flex:1}
+.pr-name{font-weight:600;font-size:14px;line-height:1.2;word-break:break-word}
+.pr-price{font-size:12px;color:var(--gold);margin-top:2px}
+.q{display:flex;align-items:center;gap:4px;flex-shrink:0}
+.q button{width:28px;height:28px;border-radius:8px;border:1px solid #6b543a;background:#1f1812;font-size:17px;line-height:1;font-weight:700}
+.q span{min-width:20px;text-align:center;font-weight:700;color:var(--gold);font-size:14px}
 
-    .pos-layout {
-      display: grid;
-      grid-template-columns: 1fr 340px;
-      gap: 12px;
-      width: 100%;
-    }
-    @media (max-width: 820px) {
-      .pos-layout {
-        grid-template-columns: minmax(0, 1fr);
-      }
-      .prod-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        max-height: none;
-      }
-      .prod-name {
-        font-size: 0.82rem;
-        word-break: break-word;
-      }
-    }
+.grid-mesas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.mesa-card{background:var(--sf);border:1px solid #3c3127;border-radius:12px;padding:12px 8px;text-align:center}
+.mesa-card.open{background:var(--sf2);border-color:var(--gold)}
+.mesa-card .mn{font-weight:700;font-size:14px}
+.mesa-card .mt{font-size:13px;color:var(--gold);margin-top:4px;font-weight:700}
+.mesa-card .mm{font-size:11px;color:var(--mute);margin-top:2px}
 
-    .panel {
-      background: var(--card);
-      border-radius: 10px;
-      padding: 12px;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
-      min-width: 0;
-      overflow: hidden;
-    }
+.card{background:var(--sf);border:1px solid #332920;border-radius:12px;padding:12px;margin:10px 0}
+.card h2{margin:0 0 8px;font-size:16px;color:var(--gold)}
+.muted{color:var(--mute);font-size:12px}
 
-    .prod-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
-      gap: 8px;
-      max-height: 62vh;
-      overflow-y: auto;
-    }
-    @media (max-width: 820px) {
-      .pos-layout { grid-template-columns: 1fr; }
-    }
+/* === CONTROL DE COCINA (KDS) === */
+.kds-card{background:var(--sf);border:1px solid #3c3127;border-left:6px solid var(--ok);border-radius:12px;padding:12px;margin:10px 0}
+.kds-card.amarillo{border-left-color:#f59e0b;background:#241c0d}
+.kds-card.rojo{border-left-color:var(--bad);background:#281414}
+.kds-card.entregado{border-left-color:#6b5e50;opacity:.75}
+.kds-top{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:15px}
+.kds-badge{background:#110e0b;border:1px solid #4a3d32;color:var(--gold);padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700}
+.kds-items{list-style:none;padding:8px 0;margin:8px 0;border-top:1px dashed #4a3d32;border-bottom:1px dashed #4a3d32}
+.kds-items li{padding:3px 0;font-size:14px}
+.kds-nota{display:block;font-size:12px;color:var(--gold);font-style:italic}
 
-    .panel {
-      background: var(--card);
-      border-radius: 10px;
-      padding: 12px;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
-    }
+.tbl-wrap{overflow-x:auto}
+table.cnt{width:100%;border-collapse:collapse;font-size:12px}
+table.cnt th{color:var(--gold);text-align:center;padding:6px 2px;border-bottom:1px solid #3c3127;font-weight:600;position:sticky;top:0;background:var(--bg)}
+table.cnt th:first-child,table.cnt td:first-child{text-align:left;padding-left:4px;max-width:110px}
+table.cnt td{padding:5px 2px;text-align:center;border-bottom:1px solid #241c15}
+.cnt-btn{width:46px;min-height:34px;background:#1e1915;border:1px solid #4a3d32;border-radius:7px;color:var(--tx);font-weight:700;font-size:12px;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;padding:2px}
+.cnt-btn small{font-size:9px;color:var(--gold);font-weight:500}
+.neg{color:var(--bad);font-weight:700}
+.pos{color:var(--ok);font-weight:700}
 
-    .controls-row {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 10px;
-    }
-    .controls-row input, .controls-row select {
-      padding: 8px 10px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      font-size: 0.95rem;
-    }
-    .controls-row input { flex: 1; min-width: 160px; }
+.nav{position:fixed;bottom:0;left:0;right:0;background:#14110e;border-top:1px solid #332920;display:flex;justify-content:space-around;padding:6px 4px;z-index:30}
+.nav button{background:transparent;border:0;color:var(--mute);padding:8px 8px;border-radius:10px;font-size:12px;font-weight:600;flex:1;max-width:96px}
+.nav button.on{background:var(--gold);color:var(--gold-tx)}
+.nav .solo-admin{display:none}
+.nav .solo-admin.unlocked{display:block}
 
-    .cat-bar {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 8px;
-      margin-bottom: 10px;
-    }
-    .cat-bar button {
-      white-space: nowrap;
-      padding: 6px 12px;
-      border-radius: 99px;
-      border: 1px solid var(--border);
-      background: #fff;
-      cursor: pointer;
-      font-weight: 600;
-      font-size: 0.85rem;
-    }
-    .cat-bar button.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
+/* === BOTÓN FLOTANTE: CENTRO RECREATIVO SARDINA === */
+.fab-wrap{position:fixed;right:16px;bottom:74px;z-index:40;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.fab-menu{display:none;flex-direction:column;align-items:flex-end;gap:8px}
+.fab-menu.open{display:flex}
+.fab-item{background:rgba(26,21,18,.95);color:#fff;border:1px solid var(--gold);border-radius:999px;padding:9px 15px;font-size:13px;font-weight:700;box-shadow:0 4px 12px rgba(0,0,0,.5);white-space:nowrap}
+.fab-item.active{background:var(--gold);color:var(--gold-tx)}
+.fab-main{width:56px;height:56px;border-radius:50%;border:2px solid var(--gold);background:#fff;padding:0;box-shadow:0 6px 16px rgba(0,0,0,.6);transition:transform .15s ease;outline:none;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.fab-main:active{transform:scale(.92)}
+.fab-main.open{transform:rotate(15deg) scale(1.05)}
+.fab-main img{width:100%;height:100%;object-fit:contain;padding:2px}
 
-    .
-    .prod-card {
-      border: 1px solid #e2e8f0;
-      border-radius: 8px;
-      padding: 10px;
-      background: #f8fafc;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      transition: transform 0.08s, border-color 0.1s;
-    }
-    .prod-card:hover { border-color: var(--accent); transform: translateY(-1px); }
-    .prod-name { font-size: 0.88rem; font-weight: 600; margin-bottom: 6px; }
-    .prod-price { font-size: 0.9rem; font-weight: 700; color: var(--accent); }
-    .prod-pending { font-size: 0.78rem; color: #b45309; font-weight: 600; }
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:50;display:none;align-items:flex-end;justify-content:center}
+.modal-bg.show{display:flex}
+.modal{background:var(--sf);border:1px solid var(--bd);border-radius:16px 16px 0 0;width:100%;max-width:520px;padding:16px;max-height:86vh;overflow-y:auto}
+.modal h3{margin:0;color:var(--gold);font-size:16px}
+.inp{width:100%;background:#110e0b;border:1px solid #4a3d32;border-radius:8px;padding:9px 10px;font-size:15px;margin:4px 0 10px}
+.pre-ticket{background:#fff;color:#000;font-family:monospace;font-size:12px;padding:10px;border-radius:6px;white-space:pre-wrap;margin:8px 0;line-height:1.35}
 
-    /* Ticket / Orden */
-    .order-meta {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-    .order-meta select, .order-meta input {
-      width: 100%;
-      padding: 7px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      font-size: 0.9rem;
-    }
-    .order-list {
-      max-height: 40vh;
-      overflow-y: auto;
-      border-top: 1px dashed var(--border);
-      border-bottom: 1px dashed var(--border);
-      padding: 6px 0;
-      margin-bottom: 10px;
-    }
-    .order-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 6px 0;
-      border-bottom: 1px solid #f1f5f9;
-      font-size: 0.88rem;
-      gap: 6px;
-    }
-    .order-item .enviado-tag {
-      font-size: 0.7rem;
-      background: #dcfce7;
-      color: #166534;
-      padding: 1px 6px;
-      border-radius: 4px;
-      font-weight: 700;
-    }
-    .order-item .barra-tag {
-      font-size: 0.7rem;
-      background: #e0f2fe;
-      color: #075985;
-      padding: 1px 6px;
-      border-radius: 4px;
-      font-weight: 700;
-    }
-    .qty-controls { display: flex; align-items: center; gap: 4px; }
-    .qty-controls button {
-      width: 24px; height: 24px; border: 1px solid var(--border);
-      background: #fff; border-radius: 4px; cursor: pointer; font-weight: 700;
-    }
-
-    .totals { font-size: 0.92rem; margin-bottom: 10px; }
-    .totals div { display: flex; justify-content: space-between; margin: 3px 0; }
-    .totals .grand { font-size: 1.1rem; font-weight: 800; border-top: 1px solid var(--border); padding-top: 4px; }
-
-    .btn-block {
-      width: 100%;
-      padding: 10px;
-      border: none;
-      border-radius: 8px;
-      font-weight: 700;
-      font-size: 0.95rem;
-      cursor: pointer;
-      color: #fff;
-      margin-bottom: 6px;
-    }
-    .btn-kitchen { background: #ea580c; }
-    .btn-pay { background: var(--green); }
-    .btn-clear { background: #64748b; }
-
-    /* Monitor de Comandas (KDS) */
-    .kds-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .kds-filtros button {
-      padding: 6px 12px;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      background: #fff;
-      cursor: pointer;
-      font-weight: 600;
-    }
-    .kds-filtros button.activo {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
-    .kds-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 12px;
-    }
-    .kds-card {
-      background: #fff;
-      border-radius: 10px;
-      padding: 12px;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
-      border-left: 8px solid var(--green);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-    .kds-card.tiempo-amarillo { border-left-color: var(--yellow); background: #fefce8; }
-    .kds-card.tiempo-rojo     { border-left-color: var(--red); background: #fef2f2; }
-    .kds-card.estado-entregado { border-left-color: var(--muted); opacity: 0.78; }
-
-    .kds-top { display: flex; justify-content: space-between; font-size: 0.92rem; font-weight: 700; margin-bottom: 4px; }
-    .kds-meta { font-size: 0.8rem; color: #475569; margin-bottom: 8px; }
-    .kds-items { list-style: none; padding: 6px 0; margin: 0 0 10px 0; border-top: 1px dashed var(--border); border-bottom: 1px dashed var(--border); }
-    .kds-items li { font-size: 0.92rem; margin: 4px 0; }
-    .kds-nota { display: block; font-size: 0.8rem; color: #b45309; font-style: italic; }
-    .kds-btn { width: 100%; padding: 10px; border: none; border-radius: 8px; font-weight: 700; font-size: 0.95rem; cursor: pointer; color: #fff; }
-    .btn-preparar { background: #2563eb; }
-    .btn-listo    { background: var(--green); }
-    .btn-entregar { background: var(--primary); }
-    .kds-badge { padding: 2px 8px; border-radius: 99px; font-size: 0.75rem; background: #e2e8f0; color: var(--primary); }
-  </style>
+@media print{
+ #app,.noprint,.nav,.top-sticky,.fab-wrap{display:none!important}
+ body{background:#fff;color:#000}
+ .modal-bg{position:static;background:none;display:block!important}
+ .modal{border:0;padding:0;max-height:none;background:#fff;color:#000}
+ .pre-ticket{padding:0;font-size:12px}
+}
+</style>
 </head>
 <body>
+<div class="wrap" id="app"></div>
 
-<header>
-  <h1>Centro Recreativo Sardina · POS</h1>
-  <div class="nav-tabs">
-    <button id="tab-pos" class="active" onclick="cambiarVista('pos')">Mesas / Pedido</button>
-    <button id="tab-kds" onclick="cambiarVista('kds')">Comandas Cocina (<span id="kds-count">0</span>)</button>
-  </div>
-</header>
+<div class="fab-wrap noprint">
+ <div class="fab-menu" id="fabMenu">
+  <button class="fab-item" id="fabFiltro" onclick="fabAccion('abiertas')">Solo abiertas</button>
+  <button class="fab-item" onclick="fabAccion('mesa')">+ Nueva mesa</button>
+  <button class="fab-item" onclick="fabAccion('cocina')">Ir a Cocina</button>
+  <button class="fab-item" onclick="fabAccion('caja')">Ir a Caja</button>
+ </div>
+ <button class="fab-main" id="fabBtn" onclick="toggleFab()" aria-label="Menú rápido">
+  <img src="icon-192.png" alt="Centro Recreativo Sardina">
+ </button>
+</div>
 
-<div class="container">
-  <!-- VISTA POS -->
-  <section id="vista-pos" class="pos-layout">
-    <div class="panel">
-      <div class="controls-row">
-        <input type="text" id="buscar-prod" placeholder="Buscar producto..." oninput="renderProductos()" />
-      </div>
-      <div id="cat-bar" class="cat-bar"></div>
-      <div id="prod-grid" class="prod-grid"></div>
-    </div>
+<nav class="nav noprint" id="nav">
+ <button data-v="mesas" class="nav-btn on" onclick="go('mesas')">Mesas</button>
+ <button data-v="cocina" class="nav-btn" onclick="go('cocina')">Cocina</button>
+ <button data-v="conteo" class="nav-btn solo-admin" onclick="go('conteo')">Conteo</button>
+ <button data-v="productos" class="nav-btn solo-admin" onclick="go('productos')">Productos</button>
+ <button data-v="caja" class="nav-btn solo-admin" onclick="go('caja')">Caja</button>
+</nav>
 
-    <div class="panel">
-      <div class="order-meta">
-        <select id="mesa-select" onchange="cargarMesa()">
-          <option value="Mesa 1">Mesa 1</option>
-          <option value="Mesa 2">Mesa 2</option>
-          <option value="Mesa 3">Mesa 3</option>
-          <option value="Mesa 4">Mesa 4</option>
-          <option value="Mesa 5">Mesa 5</option>
-          <option value="Mesa 6">Mesa 6</option>
-          <option value="Mesa 7">Mesa 7</option>
-          <option value="Mesa 8">Mesa 8</option>
-          <option value="Barra">Barra</option>
-        </select>
-        <input type="text" id="mesero-input" placeholder="Mesero" value="Mesero 1" />
-      </div>
-
-      <div id="order-list" class="order-list"></div>
-
-      <div class="totals">
-        <div><span>Subtotal</span><span id="sub-total">C$0</span></div>
-        <div>
-          <label><input type="checkbox" id="chk-iva" checked onchange="renderOrden()" /> IVA (15%)</label>
-          <span id="iva-total">C$0</span>
-        </div>
-        <div class="grand"><span>Total</span><span id="grand-total">C$0</span></div>
-      </div>
-
-      <button class="btn-block btn-kitchen" onclick="enviarACocina()">Enviar a cocina (solo nuevos)</button>
-      <button class="btn-block btn-pay" onclick="cerrarCuenta()">Cobrar / Cerrar mesa</button>
-      <button class="btn-block btn-clear" onclick="limpiarMesa()">Vaciar mesa</button>
-    </div>
-  </section>
-
-  <!-- VISTA COMANDAS (KDS) -->
-  <section id="vista-kds" class="hidden">
-    <div class="panel">
-      <div class="kds-header">
-        <h2 style="margin:0;">Monitor de Comandas</h2>
-        <div class="kds-filtros">
-          <button onclick="setFiltroKDS('activas')" id="f-activas" class="activo">Activas</button>
-          <button onclick="setFiltroKDS('listo')" id="f-listo">Listas</button>
-          <button onclick="setFiltroKDS('entregado')" id="f-entregado">Historial</button>
-        </div>
-      </div>
-      <div id="kds-contenedor" class="kds-grid"></div>
-    </div>
-  </section>
+<div class="modal-bg" id="modalBg" onclick="if(event.target===this)closeM()">
+ <div class="modal" id="modal"></div>
 </div>
 
 <script>
-const CATEGORIAS_BARRA = ["Cervezas", "Licores", "Bebidas", "Cigarros"];
-
-const MENU_SARDINA = {
-  establecimiento: "Centro Recreativo Sardina",
-  incluyeIVA: false,
-  moneda: "C$",
-  categorias: [
-    {
-      nombre: "Cervezas",
-      productos: [
-        { nombre: "Victoria Frost", precio: 45 },
-        { nombre: "Victoria Frost Litro", precio: 75 },
-        { nombre: "Victoria Clásica", precio: 55 },
-        { nombre: "Victoria Clásica Lata", precio: 57 },
-        { nombre: "Victoria Clásica Litro", precio: 95 },
-        { nombre: "Toña", precio: 55 },
-        { nombre: "Toña Lata", precio: 57 },
-        { nombre: "Toña Litro", precio: 95 },
-        { nombre: "Toña Ultra", precio: 55 },
-        { nombre: "Toña Light", precio: 55 },
-        { nombre: "Boreal", precio: 65 },
-        { nombre: "Miller Lite", precio: 65 },
-        { nombre: "Sol", precio: 80 },
-        { nombre: "Heineken", precio: 85 },
-        { nombre: "Heineken 0.0", precio: 85 },
-        { nombre: "Paulaner", precio: 100 },
-        { nombre: "Smirnoff Ice", precio: 90 },
-        { nombre: "Bamboo 350ml", precio: 60 },
-        { nombre: "Bamboo 473ml", precio: 72 },
-        { nombre: "Spark", precio: 57 },
-        { nombre: "Adán & Eva", precio: 60 },
-        { nombre: "Cubetazo Victoria Frost", precio: null, precioAbierto: true },
-        { nombre: "Cubetazo Victoria Clásica", precio: null, precioAbierto: true },
-        { nombre: "Cubetazo Toña / Toña Light", precio: null, precioAbierto: true },
-        { nombre: "Michelada preparada", precio: null, precioAbierto: true },
-        { nombre: "Chelada preparada", precio: null, precioAbierto: true }
-      ]
-    },
-    {
-      nombre: "Licores",
-      productos: [
-        { nombre: "Johnnie Walker Rojo - Trago", precio: 120 },
-        { nombre: "Johnnie Walker Rojo - 1/4", precio: 600 },
-        { nombre: "Johnnie Walker Rojo - 1/2", precio: 1000 },
-        { nombre: "Johnnie Walker Rojo - Botella", precio: 1800 },
-        { nombre: "Johnnie Walker Negro - Trago", precio: 160 },
-        { nombre: "Johnnie Walker Negro - 1/4", precio: 950 },
-        { nombre: "Johnnie Walker Negro - 1/2", precio: 1900 },
-        { nombre: "Johnnie Walker Negro - Botella", precio: 3800 },
-        { nombre: "Chivas Regal - 1/4", precio: 950 },
-        { nombre: "Chivas Regal - 1/2", precio: 1900 },
-        { nombre: "Chivas Regal - Botella", precio: 3800 },
-        { nombre: "Finlandia - Trago", precio: 120 },
-        { nombre: "Finlandia - 1/4", precio: 600 },
-        { nombre: "Finlandia - 1/2", precio: 1000 },
-        { nombre: "Finlandia - Botella", precio: 1800 },
-        { nombre: "Stolichnaya - Trago", precio: 120 },
-        { nombre: "Stolichnaya - 1/4", precio: 600 },
-        { nombre: "Stolichnaya - 1/2", precio: 1000 },
-        { nombre: "Stolichnaya - Botella", precio: 1800 },
-        { nombre: "Tequila Jimador - Trago", precio: 120 },
-        { nombre: "Tequila Jimador - 1/4", precio: 600 },
-        { nombre: "Tequila Jimador - 1/2", precio: 1000 },
-        { nombre: "Tequila Jimador - Botella", precio: 1800 },
-        { nombre: "Ron FDC 18 años - Trago", precio: 150 },
-        { nombre: "Ron FDC 18 años - 1/4", precio: 650 },
-        { nombre: "Ron FDC 18 años - 1/2", precio: 1250 },
-        { nombre: "Ron FDC 18 años - Botella", precio: 2400 },
-        { nombre: "Ron FDC 12 años - Trago", precio: 150 },
-        { nombre: "Ron FDC 12 años - 1/4", precio: 500 },
-        { nombre: "Ron FDC 12 años - 1/2", precio: 1000 },
-        { nombre: "Ron FDC 12 años - Botella", precio: 1700 },
-        { nombre: "Ron FDC Cristalino - Trago", precio: 150 },
-        { nombre: "Ron FDC Cristalino - 1/4", precio: 500 },
-        { nombre: "Ron FDC Cristalino - 1/2", precio: 700 },
-        { nombre: "Ron FDC Cristalino - Botella", precio: 1300 },
-        { nombre: "Ultra Lite - Trago", precio: 55 },
-        { nombre: "Ultra Lite - 1/4", precio: 200 },
-        { nombre: "Ultra Lite - 1/2", precio: 330 },
-        { nombre: "Ultra Lite - Botella", precio: 615 },
-        { nombre: "Extra Lite - Trago", precio: 55 },
-        { nombre: "Extra Lite - 1/4", precio: 220 },
-        { nombre: "Extra Lite - 1/2", precio: 355 },
-        { nombre: "Extra Lite - Botella", precio: 665 },
-        { nombre: "Gran Reserva - Trago", precio: 60 },
-        { nombre: "Gran Reserva - 1/4", precio: 250 },
-        { nombre: "Gran Reserva - 1/2", precio: 430 },
-        { nombre: "Gran Reserva - Botella", precio: 835 },
-        { nombre: "Vino Tinto y Blanco - Botella", precio: 650 },
-        { nombre: "Vino Tinto y Blanco Especiales - Botella", precio: 950 }
-      ]
-    },
-    {
-      nombre: "Bebidas",
-      productos: [
-        { nombre: "Agua Fuente Pura", precio: 35 },
-        { nombre: "Agua Gasificada", precio: 40 },
-        { nombre: "Prix Cola", precio: 35 },
-        { nombre: "Jugo Kerns", precio: 35 },
-        { nombre: "Jugo Tropical", precio: 35 },
-        { nombre: "Gaseosas", precio: 35 },
-        { nombre: "Jugos de botellas", precio: 35 },
-        { nombre: "Té frío o caliente", precio: 35 },
-        { nombre: "Refresco natural", precio: 35 },
-        { nombre: "Limonada", precio: 40 },
-        { nombre: "Café", precio: 35 },
-        { nombre: "Café con leche", precio: 50 }
-      ]
-    },
-    {
-      nombre: "Entradas",
-      productos: [
-        { nombre: "Frijoles con crema o queso", precio: 180 },
-        { nombre: "Frijoles con crema y queso", precio: 190 },
-        { nombre: "Frijoles con chorizo", precio: 220 },
-        { nombre: "Maduro con crema o queso", precio: 180 },
-        { nombre: "Maduro con crema y queso", precio: 190 },
-        { nombre: "Papas con crema", precio: 160 },
-        { nombre: "Papas con queso", precio: 170 },
-        { nombre: "Tostones con queso", precio: 180 },
-        { nombre: "Repochetas", precio: 180 },
-        { nombre: "Gallopinto con carne desmenuzada", precio: 220 },
-        { nombre: "Arroz aguado con pollo o cerdo", precio: 220 },
-        { nombre: "Arroz con chorizo", precio: 220 },
-        { nombre: "Tostones con bolitas de carne", precio: 190 },
-        { nombre: "Tostones mixtos", precio: 190 },
-        { nombre: "Tacos carne de res o pollo", precio: 200 }
-      ]
-    },
-    {
-      nombre: "Bocas",
-      productos: [
-        { nombre: "Cerdo frito", precio: 230 },
-        { nombre: "Cerdo asado", precio: 230 },
-        { nombre: "Costillas de cerdo (asadas, fritas o BBQ)", precio: 270 },
-        { nombre: "Carne res asada", precio: 250 },
-        { nombre: "Hígado asado, entomatado", precio: 200 },
-        { nombre: "Corazón asado", precio: 230 },
-        { nombre: "Alas picantes, BBQ o rostizadas", precio: 240 },
-        { nombre: "Pollo asado o rostizado", precio: 230 },
-        { nombre: "Churros de pollo", precio: 230 },
-        { nombre: "Bistec encebollado", precio: 260 }
-      ]
-    },
-    {
-      nombre: "Fritanga",
-      productos: [
-        { nombre: "Tajadas con queso", precio: 190 },
-        { nombre: "Tajadas con res", precio: 260 },
-        { nombre: "Tajadas con cerdo", precio: 250 },
-        { nombre: "Tajadas con pollo", precio: 250 }
-      ]
-    },
-    {
-      nombre: "A la carta",
-      productos: [
-        { nombre: "Lomo de cerdo empanizado", precio: 360 },
-        { nombre: "Lomo de cerdo a la plancha o asado", precio: 360 },
-        { nombre: "Brocheta de cerdo o pollo", precio: 370 },
-        { nombre: "Cerdo asado o frito", precio: 360 },
-        { nombre: "Costilla de cerdo (asada, frita o BBQ)", precio: 480 },
-        { nombre: "Lomo de costilla (res, plancha, asado)", precio: 480 },
-        { nombre: "Lomo de res a la plancha", precio: 450 },
-        { nombre: "Brocheta de res", precio: 430 },
-        { nombre: "Carne de res asada", precio: 410 },
-        { nombre: "Bistec encebollado o entomatado", precio: 420 },
-        { nombre: "Churros de pollo", precio: 360 },
-        { nombre: "Corazón asado", precio: 360 },
-        { nombre: "Hígado asado o entomatado", precio: 330 },
-        { nombre: "Lengua en salsa", precio: 440 },
-        { nombre: "Churrasco", precio: 450 },
-        { nombre: "Jalapeño", precio: 450 },
-        { nombre: "Pollo asado", precio: 360 },
-        { nombre: "Pollo rostizado", precio: 360 },
-        { nombre: "Filete de pollo a la plancha", precio: 370 },
-        { nombre: "Alas de pollo (picante, rostizada o BBQ)", precio: 370 },
-        { nombre: "Nachos de pollo o de res", precio: 360 }
-      ]
-    },
-    {
-      nombre: "Especiales de la casa",
-      productos: [
-        { nombre: "Plato variado especial", precio: 1080 },
-        { nombre: "Variado mediano", precio: 760 }
-      ]
-    },
-    {
-      nombre: "Combo de niños",
-      productos: [
-        { nombre: "Hamburguesas con papas", precio: 170 },
-        { nombre: "Combo de pollo con papas", precio: 170 },
-        { nombre: "Hot Dog combo", precio: 170 }
-      ]
-    },
-    {
-      nombre: "Mariscos",
-      productos: [
-        { nombre: "Pescado frito (Salsa a la Tipitapa)", precio: null, precioAbierto: true },
-        { nombre: "Camarones en salsa o al ajillo", precio: 460 },
-        { nombre: "Camarones empanizados o a la plancha", precio: 460 },
-        { nombre: "Arroz con camarones", precio: 460 },
-        { nombre: "Langosta al ajillo o en salsa", precio: 460 },
-        { nombre: "Langosta a la plancha", precio: 470 },
-        { nombre: "Filete de pescado (plancha o ajillo)", precio: 400 },
-        { nombre: "Churros de pescados", precio: 410 }
-      ]
-    },
-    {
-      nombre: "Sopas",
-      productos: [
-        { nombre: "Sopa de Res", precio: 180 },
-        { nombre: "Sopa de Pollo", precio: 180 },
-        { nombre: "Sopa de Mariscos", precio: 470 }
-      ]
-    },
-    {
-      nombre: "Cocteles",
-      productos: [
-        { nombre: "Coctel de Conchas", precio: 220 },
-        { nombre: "Coctel de Camarones", precio: 230 }
-      ]
-    },
-    {
-      nombre: "Extras",
-      productos: [
-        { nombre: "Arroz", precio: 40 },
-        { nombre: "Ensalada", precio: 50 },
-        { nombre: "Tostones", precio: 50 },
-        { nombre: "Maduro", precio: 50 },
-        { nombre: "Papas", precio: 50 },
-        { nombre: "Queso", precio: 50 },
-        { nombre: "Crema", precio: 30 },
-        { nombre: "Chimichurri", precio: 50 },
-        { nombre: "Frijoles", precio: 50 },
-        { nombre: "Gallo Pinto", precio: 50 },
-        { nombre: "Salsa Jalapeña", precio: 50 },
-        { nombre: "Salsa Rosada", precio: 30 },
-        { nombre: "Extra Hielo", precio: 30 },
-        { nombre: "Extra Limón", precio: 20 },
-        { nombre: "Extra Chile", precio: 30 }
-      ]
-    },
-    {
-      nombre: "Cigarros",
-      productos: [
-        { nombre: "Presentación 10 unidades", precio: 120 },
-        { nombre: "Fósforos", precio: 6 }
-      ]
-    }
-  ]
+// === CONFIGURACIÓN: CENTRO RECREATIVO SARDINA ===
+var CONFIG = {
+ key: 'sardina_pos_v1',
+ nombre: 'Centro Recreativo Sardina',
+ pie: 'Gracias por su visita\nPropina Voluntaria',
+ vence: '2026-12-31',
+ avisoDias: 3,
+ contacto: '76049328',
+ cocinaWa: '',
+ duenoWa: '',
+ mesas: 15,
+ meseros: ['Mesero 1', 'Mesero 2', 'Barra', 'Salón'],
+ pinAdmin: '1234'
 };
+var ES_ADMIN = sessionStorage.getItem('sardina_admin') === '1';
 
-const KEY_MESAS = "sardina_mesas_v1";
-const KEY_COMANDAS = "sardina_comandas_v1";
-
-let catActiva = MENU_SARDINA.categorias[0].nombre;
-let filtroKDS = "activas";
-
-function getMesas() { return JSON.parse(localStorage.getItem(KEY_MESAS) || "{}"); }
-function saveMesas(data) { localStorage.setItem(KEY_MESAS, JSON.stringify(data)); }
-function getComandas() { return JSON.parse(localStorage.getItem(KEY_COMANDAS) || "[]"); }
-function saveComandas(lista) { localStorage.setItem(KEY_COMANDAS, JSON.stringify(lista)); }
-
-function cambiarVista(vista) {
-  document.getElementById("vista-pos").classList.toggle("hidden", vista !== "pos");
-  document.getElementById("vista-kds").classList.toggle("hidden", vista !== "kds");
-  document.getElementById("tab-pos").classList.toggle("active", vista === "pos");
-  document.getElementById("tab-kds").classList.toggle("active", vista === "kds");
-  if (vista === "kds") renderComandas();
+function actualizarBotonesAdmin(){
+ document.querySelectorAll('#nav .solo-admin').forEach(function(b){
+  b.classList.toggle('unlocked', ES_ADMIN);
+ });
 }
 
-function renderCategorias() {
-  const bar = document.getElementById("cat-bar");
-  bar.innerHTML = MENU_SARDINA.categorias.map(c => `
-    <button class="${c.nombre === catActiva ? 'active' : ''}" onclick="seleccionarCat('${c.nombre}')">${c.nombre}</button>
-  `).join("");
+function autorizarAdmin(callback){
+ var pin = window.prompt('PIN de administrador');
+ if(pin === CONFIG.pinAdmin){
+  ES_ADMIN = true;
+  sessionStorage.setItem('sardina_admin', '1');
+  actualizarBotonesAdmin();
+  if(typeof callback === 'function') callback();
+ }else if(pin !== null){
+  alert('PIN incorrecto');
+ }
+}
+actualizarBotonesAdmin();
+
+function toggleAdmin(){
+ if(ES_ADMIN){
+  ES_ADMIN = false;
+  sessionStorage.removeItem('sardina_admin');
+  actualizarBotonesAdmin();
+  if(VIEW !== 'mesas' && VIEW !== 'cocina') go('mesas');
+  else render();
+ }else{
+  autorizarAdmin(function(){ render(); });
+ }
 }
 
-function seleccionarCat(nombre) {
-  catActiva = nombre;
-  renderCategorias();
-  renderProductos();
-}
+// Categorías de Centro Recreativo Sardina
+var CATS = [
+ ['cerv', 'Cervezas', 'Cervezas', 0, 1],
+ ['lic', 'Licores', 'Licores', 0, 1],
+ ['beb', 'Bebidas', 'Bebidas', 0, 1],
+ ['ent', 'Entradas', 'Entradas', 0, 0],
+ ['boc', 'Bocas', 'Bocas', 0, 0],
+ ['fri', 'Fritanga', 'Fritanga', 0, 0],
+ ['car', 'A la carta', 'A la carta', 0, 0],
+ ['esp', 'Especiales de la casa', 'Especiales', 0, 0],
+ ['nin', 'Combo de niños', 'Niños', 0, 0],
+ ['mar', 'Mariscos', 'Mariscos', 0, 0],
+ ['sop', 'Sopas', 'Sopas', 0, 0],
+ ['coc', 'Cocteles', 'Cocteles', 0, 0],
+ ['ext', 'Extras', 'Extras', 0, 0],
+ ['cig', 'Cigarros', 'Cigarros', 0, 1],
+ ['srv', 'Servicios', 'Servicios', 1, 0]
+];
 
-function renderProductos() {
-  const q = document.getElementById("buscar-prod").value.trim().toLowerCase();
-  const grid = document.getElementById("prod-grid");
-  let items = [];
+var DEF_PRODS = [
+ // Cervezas
+ {id:'c1', cat:'cerv', name:'Victoria Frost', price:45, inv:1, u:24},
+ {id:'c2', cat:'cerv', name:'Victoria Frost Litro', price:75, inv:1, u:12},
+ {id:'c3', cat:'cerv', name:'Victoria Clásica', price:55, inv:1, u:24},
+ {id:'c4', cat:'cerv', name:'Victoria Clásica Lata', price:57, inv:1, u:24},
+ {id:'c5', cat:'cerv', name:'Victoria Clásica Litro', price:95, inv:1, u:12},
+ {id:'c6', cat:'cerv', name:'Toña', price:55, inv:1, u:24},
+ {id:'c7', cat:'cerv', name:'Toña Lata', price:57, inv:1, u:24},
+ {id:'c8', cat:'cerv', name:'Toña Litro', price:95, inv:1, u:12},
+ {id:'c9', cat:'cerv', name:'Toña Ultra', price:55, inv:1, u:24},
+ {id:'c10', cat:'cerv', name:'Toña Light', price:55, inv:1, u:24},
+ {id:'c11', cat:'cerv', name:'Boreal', price:65, inv:1, u:24},
+ {id:'c12', cat:'cerv', name:'Miller Lite', price:65, inv:1, u:24},
+ {id:'c13', cat:'cerv', name:'Sol', price:80, inv:1, u:24},
+ {id:'c14', cat:'cerv', name:'Heineken', price:85, inv:1, u:24},
+ {id:'c15', cat:'cerv', name:'Heineken 0.0', price:85, inv:1, u:24},
+ {id:'c16', cat:'cerv', name:'Paulaner', price:100, inv:1, u:24},
+ {id:'c17', cat:'cerv', name:'Smirnoff Ice', price:90, inv:1, u:24},
+ {id:'c18', cat:'cerv', name:'Bamboo 350ml', price:60, inv:1, u:24},
+ {id:'c19', cat:'cerv', name:'Bamboo 473ml', price:72, inv:1, u:24},
+ {id:'c20', cat:'cerv', name:'Spark', price:57, inv:1, u:24},
+ {id:'c21', cat:'cerv', name:'Adán & Eva', price:60, inv:1, u:24},
+ {id:'c22', cat:'cerv', name:'Cubetazo Victoria Frost', price:0, inv:0, u:1, open:1},
+ {id:'c23', cat:'cerv', name:'Cubetazo Victoria Clásica', price:0, inv:0, u:1, open:1},
+ {id:'c24', cat:'cerv', name:'Cubetazo Toña / Toña Light', price:0, inv:0, u:1, open:1},
+ {id:'c25', cat:'cerv', name:'Michelada preparada', price:0, inv:0, u:1, open:1},
+ {id:'c26', cat:'cerv', name:'Chelada preparada', price:0, inv:0, u:1, open:1},
 
-  if (q) {
-    MENU_SARDINA.categorias.forEach(c => {
-      c.productos.forEach(p => {
-        if (p.nombre.toLowerCase().includes(q)) items.push({ ...p, categoria: c.nombre });
-      });
-    });
-  } else {
-    const cat = MENU_SARDINA.categorias.find(c => c.nombre === catActiva);
-    if (cat) items = cat.productos.map(p => ({ ...p, categoria: cat.nombre }));
-  }
+ // Licores (aplanados)
+ {id:'l1', cat:'lic', name:'Johnnie Walker Rojo - Trago', price:120, inv:0, u:1},
+ {id:'l2', cat:'lic', name:'Johnnie Walker Rojo - 1/4', price:600, inv:1, u:1},
+ {id:'l3', cat:'lic', name:'Johnnie Walker Rojo - 1/2', price:1000, inv:1, u:1},
+ {id:'l4', cat:'lic', name:'Johnnie Walker Rojo - Botella', price:1800, inv:1, u:1},
+ {id:'l5', cat:'lic', name:'Johnnie Walker Negro - Trago', price:160, inv:0, u:1},
+ {id:'l6', cat:'lic', name:'Johnnie Walker Negro - 1/4', price:950, inv:1, u:1},
+ {id:'l7', cat:'lic', name:'Johnnie Walker Negro - 1/2', price:1900, inv:1, u:1},
+ {id:'l8', cat:'lic', name:'Johnnie Walker Negro - Botella', price:3800, inv:1, u:1},
+ {id:'l9', cat:'lic', name:'Chivas Regal - 1/4', price:950, inv:1, u:1},
+ {id:'l10', cat:'lic', name:'Chivas Regal - 1/2', price:1900, inv:1, u:1},
+ {id:'l11', cat:'lic', name:'Chivas Regal - Botella', price:3800, inv:1, u:1},
+ {id:'l12', cat:'lic', name:'Finlandia - Trago', price:120, inv:0, u:1},
+ {id:'l13', cat:'lic', name:'Finlandia - 1/4', price:600, inv:1, u:1},
+ {id:'l14', cat:'lic', name:'Finlandia - 1/2', price:1000, inv:1, u:1},
+ {id:'l15', cat:'lic', name:'Finlandia - Botella', price:1800, inv:1, u:1},
+ {id:'l16', cat:'lic', name:'Stolichnaya - Trago', price:120, inv:0, u:1},
+ {id:'l17', cat:'lic', name:'Stolichnaya - 1/4', price:600, inv:1, u:1},
+ {id:'l18', cat:'lic', name:'Stolichnaya - 1/2', price:1000, inv:1, u:1},
+ {id:'l19', cat:'lic', name:'Stolichnaya - Botella', price:1800, inv:1, u:1},
+ {id:'l20', cat:'lic', name:'Tequila Jimador - Trago', price:120, inv:0, u:1},
+ {id:'l21', cat:'lic', name:'Tequila Jimador - 1/4', price:600, inv:1, u:1},
+ {id:'l22', cat:'lic', name:'Tequila Jimador - 1/2', price:1000, inv:1, u:1},
+ {id:'l23', cat:'lic', name:'Tequila Jimador - Botella', price:1800, inv:1, u:1},
+ {id:'l24', cat:'lic', name:'Ron FDC 18 años - Trago', price:150, inv:0, u:1},
+ {id:'l25', cat:'lic', name:'Ron FDC 18 años - 1/4', price:650, inv:1, u:1},
+ {id:'l26', cat:'lic', name:'Ron FDC 18 años - 1/2', price:1250, inv:1, u:1},
+ {id:'l27', cat:'lic', name:'Ron FDC 18 años - Botella', price:2400, inv:1, u:1},
+ {id:'l28', cat:'lic', name:'Ron FDC 12 años - Trago', price:150, inv:0, u:1},
+ {id:'l29', cat:'lic', name:'Ron FDC 12 años - 1/4', price:500, inv:1, u:1},
+ {id:'l30', cat:'lic', name:'Ron FDC 12 años - 1/2', price:1000, inv:1, u:1},
+ {id:'l31', cat:'lic', name:'Ron FDC 12 años - Botella', price:1700, inv:1, u:1},
+ {id:'l32', cat:'lic', name:'Ron FDC Cristalino - Trago', price:150, inv:0, u:1},
+ {id:'l33', cat:'lic', name:'Ron FDC Cristalino - 1/4', price:500, inv:1, u:1},
+ {id:'l34', cat:'lic', name:'Ron FDC Cristalino - 1/2', price:700, inv:1, u:1},
+ {id:'l35', cat:'lic', name:'Ron FDC Cristalino - Botella', price:1300, inv:1, u:1},
+ {id:'l36', cat:'lic', name:'Ultra Lite - Trago', price:55, inv:0, u:1},
+ {id:'l37', cat:'lic', name:'Ultra Lite - 1/4', price:200, inv:1, u:1},
+ {id:'l38', cat:'lic', name:'Ultra Lite - 1/2', price:330, inv:1, u:1},
+ {id:'l39', cat:'lic', name:'Ultra Lite - Botella', price:615, inv:1, u:1},
+ {id:'l40', cat:'lic', name:'Extra Lite - Trago', price:55, inv:0, u:1},
+ {id:'l41', cat:'lic', name:'Extra Lite - 1/4', price:220, inv:1, u:1},
+ {id:'l42', cat:'lic', name:'Extra Lite - 1/2', price:355, inv:1, u:1},
+ {id:'l43', cat:'lic', name:'Extra Lite - Botella', price:665, inv:1, u:1},
+ {id:'l44', cat:'lic', name:'Gran Reserva - Trago', price:60, inv:0, u:1},
+ {id:'l45', cat:'lic', name:'Gran Reserva - 1/4', price:250, inv:1, u:1},
+ {id:'l46', cat:'lic', name:'Gran Reserva - 1/2', price:430, inv:1, u:1},
+ {id:'l47', cat:'lic', name:'Gran Reserva - Botella', price:835, inv:1, u:1},
+ {id:'l48', cat:'lic', name:'Vino Tinto y Blanco - Botella', price:650, inv:1, u:1},
+ {id:'l49', cat:'lic', name:'Vino Tinto y Blanco Especiales - Botella', price:950, inv:1, u:1},
 
-  grid.innerHTML = items.map(p => `
-    <div class="prod-card" onclick='agregarProducto(${JSON.stringify(p.nombre)}, ${p.precio}, ${JSON.stringify(p.categoria)})'>
-      <div class="prod-name">${p.nombre}</div>
-      ${p.precio !== null
-        ? `<div class="prod-price">C$${p.precio}</div>`
-        : `<div class="prod-pending">Precio abierto</div>`}
-    </div>
-  `).join("");
-}
+ // Bebidas
+ {id:'b1', cat:'beb', name:'Agua Fuente Pura', price:35, inv:1, u:24},
+ {id:'b2', cat:'beb', name:'Agua Gasificada', price:40, inv:1, u:24},
+ {id:'b3', cat:'beb', name:'Prix Cola', price:35, inv:1, u:24},
+ {id:'b4', cat:'beb', name:'Jugo Kerns', price:35, inv:1, u:24},
+ {id:'b5', cat:'beb', name:'Jugo Tropical', price:35, inv:1, u:24},
+ {id:'b6', cat:'beb', name:'Gaseosas', price:35, inv:1, u:24},
+ {id:'b7', cat:'beb', name:'Jugos de botellas', price:35, inv:1, u:24},
+ {id:'b8', cat:'beb', name:'Té frío o caliente', price:35, inv:0, u:1},
+ {id:'b9', cat:'beb', name:'Refresco natural', price:35, inv:0, u:1},
+ {id:'b10', cat:'beb', name:'Limonada', price:40, inv:0, u:1},
+ {id:'b11', cat:'beb', name:'Café', price:35, inv:0, u:1},
+ {id:'b12', cat:'beb', name:'Café con leche', price:50, inv:0, u:1},
 
-function agregarProducto(nombre, precio, categoria) {
-  if (precio === null) {
-    const entrada = prompt(`Ingresá el precio en C$ para "${nombre}":`);
-    if (!entrada) return;
-    const num = parseFloat(entrada);
-    if (isNaN(num) || num <= 0) return alert("Precio inválido.");
-    precio = num;
-  }
-
-  const mesa = document.getElementById("mesa-select").value;
-  const mesas = getMesas();
-  if (!mesas[mesa]) mesas[mesa] = [];
-
-  // Si ya hay un ítem igual NO enviado, sumamos cantidad; si ya fue enviado, se agrega como nuevo
-  const existente = mesas[mesa].find(i => i.nombre === nombre && i.precio === precio && !i.enviadoCocina);
-  if (existente) {
-    existente.qty += 1;
-  } else {
-    mesas[mesa].push({
-      id: Date.now() + Math.random(),
-      nombre,
-      precio,
-      categoria,
-      qty: 1,
-      nota: "",
-      enviadoCocina: false
-    });
-  }
-
-  saveMesas(mesas);
-  renderOrden();
-}
-
-function cambiarQty(id, delta) {
-  const mesa = document.getElementById("mesa-select").value;
-  const mesas = getMesas();
-  const lista = mesas[mesa] || [];
-  const idx = lista.findIndex(i => i.id === id);
-  if (idx === -1) return;
-
-  lista[idx].qty += delta;
-  if (lista[idx].qty <= 0) lista.splice(idx, 1);
-
-  mesas[mesa] = lista;
-  saveMesas(mesas);
-  renderOrden();
-}
-
-function editarNota(id) {
-  const mesa = document.getElementById("mesa-select").value;
-  const mesas = getMesas();
-  const item = (mesas[mesa] || []).find(i => i.id === id);
-  if (!item) return;
-  const nota = prompt(`Nota para "${item.nombre}" (ej: sin cebolla, término medio):`, item.nota || "");
-  if (nota !== null) {
-    item.nota = nota.trim();
-    saveMesas(mesas);
-    renderOrden();
-  }
-}
-
-function cargarMesa() { renderOrden(); }
-
-function renderOrden() {
-  const mesa = document.getElementById("mesa-select").value;
-  const lista = getMesas()[mesa] || [];
-  const cont = document.getElementById("order-list");
-
-  if (lista.length === 0) {
-    cont.innerHTML = `<p style="color:#64748b;text-align:center;font-size:0.88rem;">Mesa vacía. Tocá un producto para agregar.</p>`;
-  } else {
-    cont.innerHTML = lista.map(it => {
-      const esBarra = CATEGORIAS_BARRA.includes(it.categoria);
-      return `
-        <div class="order-item">
-          <div style="flex:1;">
-            <strong>${it.nombre}</strong>
-            ${esBarra ? `<span class="barra-tag">Barra</span>` : (it.enviadoCocina ? `<span class="enviado-tag">Enviado</span>` : ``)}
-            <div style="font-size:0.78rem;color:#64748b;">
-              C$${it.precio} c/u · Subtotal: C$${it.precio * it.qty}
-              ${!esBarra && !it.enviadoCocina ? `· <a href="#" onclick="editarNota(${it.id});return false;">Nota</a>` : ``}
-            </div>
-            ${it.nota ? `<div style="font-size:0.78rem;color:#b45309;font-style:italic;">Nota: ${it.nota}</div>` : ``}
-          </div>
-          <div class="qty-controls">
-            <button onclick="cambiarQty(${it.id}, -1)">-</button>
-            <span>${it.qty}</span>
-            <button onclick="cambiarQty(${it.id}, 1)">+</button>
-          </div>
-        </div>
-      `;
-    }).join("");
-  }
-
-  const subtotal = lista.reduce((s, i) => s + (i.precio * i.qty), 0);
-  const aplicarIva = document.getElementById("chk-iva").checked;
-  const iva = aplicarIva ? Math.round(subtotal * 0.15) : 0;
-  document.getElementById("sub-total").textContent = `C$${subtotal}`;
-  document.getElementById("iva-total").textContent = `C$${iva}`;
-  document.getElementById("grand-total").textContent = `C$${subtotal + iva}`;
-}
-
-function enviarACocina() {
-  const mesa = document.getElementById("mesa-select").value;
-  const mesero = document.getElementById("mesero-input").value.trim() || "Sin nombre";
-  const mesas = getMesas();
-  const lista = mesas[mesa] || [];
-
-  // Filtrar SOLO ítems nuevos de cocina (excluyendo Cervezas, Licores, Bebidas y Cigarros)
-  const nuevosCocina = lista.filter(i => !i.enviadoCocina && !CATEGORIAS_BARRA.includes(i.categoria));
-  if (nuevosCocina.length === 0) {
-    return alert("No hay platos nuevos pendientes de enviar a cocina en esta mesa.");
-  }
-
-  const comandas = getComandas();
-  const num = String(comandas.length + 1).padStart(3, "0");
-  comandas.push({
-    id: `CMD-${num}`,
-    mesa,
-    mesero,
-    horaEnvio: Date.now(),
-    estado: "pendiente",
-    items: nuevosCocina.map(i => ({ nombre: i.nombre, qty: i.qty, nota: i.nota }))
-  });
-  saveComandas(comandas);
-
-  // Marcar como enviados en la mesa
-  nuevosCocina.forEach(i => { i.enviadoCocina = true; });
-  saveMesas(mesas);
-
-  renderOrden();
-  actualizarBadgeKDS();
-  alert(`Comanda CMD-${num} enviada a cocina (${nuevosCocina.length} ítem(s)).`);
-}
-
-function cerrarCuenta() {
-  const mesa = document.getElementById("mesa-select").value;
-  const mesas = getMesas();
-  if (!mesas[mesa] || mesas[mesa].length === 0) return alert("La mesa está vacía.");
-  const total = document.getElementById("grand-total").textContent;
-  if (confirm(`¿Cobrar ${total} y cerrar ${mesa}?`)) {
-    delete mesas[mesa];
-    saveMesas(mesas);
-    renderOrden();
-  }
-}
-
-function limpiarMesa() {
-  const mesa = document.getElementById("mesa-select").value;
-  const mesas = getMesas();
-  if (!mesas[mesa] || mesas[mesa].length === 0) return;
-  if (confirm(`¿Vaciar todos los ítems de ${mesa}?`)) {
-    delete mesas[mesa];
-    saveMesas(mesas);
-    renderOrden();
-  }
-}
-
-/* KDS */
-function actualizarBadgeKDS() {
-  const activas = getComandas().filter(c => c.estado === "pendiente" || c.estado === "preparando").length;
-  document.getElementById("kds-count").textContent = activas;
-}
-
-function setFiltroKDS(filtro) {
-  filtroKDS = filtro;
-  document.querySelectorAll(".kds-filtros button").forEach(b => b.classList.remove("activo"));
-  document.getElementById(`f-${filtro}`).classList.add("activo");
-  renderComandas();
-}
-
-function avanzarEstadoComanda(id) {
-  const lista = getComandas();
-  const cmd = lista.find(c => c.id === id);
-  if (!cmd) return;
-  if (cmd.estado === "pendiente") cmd.estado = "preparando";
-  else if (cmd.estado === "preparando") cmd.estado = "listo";
-  else if (cmd.estado === "listo") cmd.estado = "entregado";
-  saveComandas(lista);
-  actualizarBadgeKDS();
-  renderComandas();
-}
-
-function renderComandas() {
-  const cont = document.getElementById("kds-contenedor");
-  let lista = getComandas();
-  if (filtroKDS === "activas") {
-    lista = lista.filter(c => c.estado === "pendiente" || c.estado === "preparando");
-  } else {
-    lista = lista.filter(c => c.estado === filtroKDS);
-  }
-
-  if (lista.length === 0) {
-    cont.innerHTML = `<p style="color:#64748b;">No hay comandas en esta vista.</p>`;
-    return;
-  }
-
-  const ahora = Date.now();
-  cont.innerHTML = lista.map(cmd => {
-    const mins = Math.floor((ahora - cmd.horaEnvio) / 60000);
-    let claseTiempo = "";
-    if (cmd.estado !== "entregado") {
-      if (mins >= 20) claseTiempo = "tiempo-rojo";
-      else if (mins >= 11) claseTiempo = "tiempo-amarillo";
-    } else {
-      claseTiempo = "estado-entregado";
-    }
-
-    const horaTxt = new Date(cmd.horaEnvio).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-    const itemsHtml = cmd.items.map(it => `
-      <li>
-        <strong>${it.qty}x</strong> ${it.nombre}
-        ${it.nota ? `<span class="kds-nota">Nota: ${it.nota}</span>` : ""}
-      </li>
-    `).join("");
-
-    let botonHtml = "";
-    if (cmd.estado === "pendiente") {
-      botonHtml = `<button class="kds-btn btn-preparar" onclick="avanzarEstadoComanda('${cmd.id}')">Iniciar preparación</button>`;
-    } else if (cmd.estado === "preparando") {
-      botonHtml = `<button class="kds-btn btn-listo" onclick="avanzarEstadoComanda('${cmd.id}')">Marcar listo</button>`;
-    } else if (cmd.estado === "listo") {
-      botonHtml = `<button class="kds-btn btn-entregar" onclick="avanzarEstadoComanda('${cmd.id}')">Entregado a mesa</button>`;
-    } else {
-      botonHtml = `<div style="text-align:center;font-size:0.85rem;color:#475569;">Entregado</div>`;
-    }
-
-    return `
-      <div class="kds-card ${claseTiempo}">
-        <div>
-          <div class="kds-top">
-            <span>${cmd.mesa} · ${cmd.id}</span>
-            <span class="kds-badge">${mins} min</span>
-          </div>
-          <div class="kds-meta">Mesero: ${cmd.mesero} · ${horaTxt} · <strong>${cmd.estado.toUpperCase()}</strong></div>
-          <ul class="kds-items">${itemsHtml}</ul>
-        </div>
-        ${botonHtml}
-      </div>
-    `;
-  }).join("");
-}
-
-setInterval(() => {
-  actualizarBadgeKDS();
-  if (!document.getElementById("vista-kds").classList.contains("hidden")) renderComandas();
-}, 30000);
-
-renderCategorias();
-renderProductos();
-renderOrden();
-actualizarBadgeKDS();
-if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("./sw.js").catch(err => console.log("SW error:", err));
-}
-</script>
-</body>
-</html>
+ // Entradas
+ {id:'e1', cat:'ent', name:'Frijoles con crema o queso', price:180, inv:0, u:1},
+ {id:'e2', cat:'ent', name:'Frijoles con crema y queso', price:190, inv:0, u:1},
+ {id:'e3', cat:'ent', name:'Frijoles con chorizo', price:220, inv:0, u:1},
+ {id:'e4', cat:'ent', name:'Maduro con crema o queso', price:180, inv:0, u:1},
+ {id:'e5', cat:'ent', name:'Maduro con crema y queso', price:190, inv:0, u:1},
+ {id:'e6', cat:'ent', name:'Papas con crema', price:160, inv:0, u:1},
+ {id:'e7', cat:'ent', name:'Papas con queso', price:170, inv:0, u:1},
+ {id:'e8', cat:'ent', name:'Tostones con queso', price:180, inv:0, u:1},
+ {id:'e9', cat:'ent', name:'Repochetas', price:180, inv:0, u:1},
+ {id:'e10', cat:'ent', name:'Gallopinto con carne desmenuzada', price:220, inv:0, u:1},
+ {id:'e11', cat:'
