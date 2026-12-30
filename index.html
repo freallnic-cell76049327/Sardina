@@ -203,7 +203,7 @@ function autorizarAdmin(callback){
  var pin = window.prompt('PIN de administrador');
  if(pin === CONFIG.pinAdmin){
   ES_ADMIN = true;
-  localtorage.setItem('sardina_admin', '1');
+  localStorage.setItem('sardina_admin', '1');
   actualizarBotonesAdmin();
   if(typeof callback === 'function') callback();
  }else if(pin !== null){
