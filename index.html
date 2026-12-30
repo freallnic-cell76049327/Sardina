@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>POS - Centro Recreativo Sardina</title>
+<link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --primary: #0f172a;
+      --accent: #0284c7;
+      --green: #16a34a;
+      --yellow: #eab308;
+      --red: #dc2626;
+      --muted: #64748b;
+      --border: #cbd5e1;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: #0f172a; }
+
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    header h1 { margin: 0; font-size: 1.1rem; }
+    .nav-tabs { display: flex; gap: 6px; }
+    .nav-tabs button {
+      background: #1e293b;
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .nav-tabs button.active { background: var(--accent); }
+
+    .container { padding: 12px; max-width: 1200px; margin: 0 auto; }
+    .hidden { display: none !important; }
+
+    /* Layout POS */
+    .pos-layout {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 12px;
+    }
+    @media (max-width: 820px) {
+      .pos-layout { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--card);
+      border-radius: 10px;
+      padding: 12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    }
+
+    .controls-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .controls-row input, .controls-row select {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.95rem;
+    }
+    .controls-row input { flex: 1; min-width: 160px; }
+
+    .cat-bar {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+    }
+    .cat-bar button {
+      white-space: nowrap;
+      padding: 6px 12px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background: #fff;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
+    .cat-bar button.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .prod-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 8px;
+      max-height: 62vh;
+      overflow-y: auto;
+    }
+    .prod-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 10px;
+      background: #f8fafc;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.08s, border-color 0.1s;
+    }
+    .prod-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .prod-name { font-size: 0.88rem; font-weight: 600; margin-bottom: 6px; }
+    .prod-price { font-size: 0.9rem; font-weight: 700; color: var(--accent); }
+    .prod-pending { font-size: 0.78rem; color: #b45309; font-weight: 600; }
+
+    /* Ticket / Orden */
+    .order-meta {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .order-meta select, .order-meta input {
+      width: 100%;
+      padding: 7px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.9rem;
+    }
+    .order-list {
+      max-height: 40vh;
+      overflow-y: auto;
+      border-top: 1px dashed var(--border);
+      border-bottom: 1px dashed var(--border);
+      padding: 6px 0;
+      margin-bottom: 10px;
+    }
+    .order-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 0.88rem;
+      gap: 6px;
+    }
+    .order-item .enviado-tag {
+      font-size: 0.7rem;
+      background: #dcfce7;
+      color: #166534;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+    .order-item .barra-tag {
+      font-size: 0.7rem;
+      background: #e0f2fe;
+      color: #075985;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+    .qty-controls { display: flex; align-items: center; gap: 4px; }
+    .qty-controls button {
+      width: 24px; height: 24px; border: 1px solid var(--border);
+      background: #fff; border-radius: 4px; cursor: pointer; font-weight: 700;
+    }
+
+    .totals { font-size: 0.92rem; margin-bottom: 10px; }
+    .totals div { display: flex; justify-content: space-between; margin: 3px 0; }
+    .totals .grand { font-size: 1.1rem; font-weight: 800; border-top: 1px solid var(--border); padding-top: 4px; }
+
+    .btn-block {
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      color: #fff;
+      margin-bottom: 6px;
+    }
+    .btn-kitchen { background: #ea580c; }
+    .btn-pay { background: var(--green); }
+    .btn-clear { background: #64748b; }
+
+    /* Monitor de Comandas (KDS) */
+    .kds-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .kds-filtros button {
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #fff;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .kds-filtros button.activo {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .kds-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 12px;
+    }
+    .kds-card {
+      background: #fff;
+      border-radius: 10px;
+      padding: 12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+      border-left: 8px solid var(--green);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .kds-card.tiempo-amarillo { border-left-color: var(--yellow); background: #fefce8; }
+    .kds-card.tiempo-rojo     { border-left-color: var(--red); background: #fef2f2; }
+    .kds-card.estado-entregado { border-left-color: var(--muted); opacity: 0.78; }
+
+    .kds-top { display: flex; justify-content: space-between; font-size: 0.92rem; font-weight: 700; margin-bottom: 4px; }
+    .kds-meta { font-size: 0.8rem; color: #475569; margin-bottom: 8px; }
+    .kds-items { list-style: none; padding: 6px 0; margin: 0 0 10px 0; border-top: 1px dashed var(--border); border-bottom: 1px dashed var(--border); }
+    .kds-items li { font-size: 0.92rem; margin: 4px 0; }
+    .kds-nota { display: block; font-size: 0.8rem; color: #b45309; font-style: italic; }
+    .kds-btn { width: 100%; padding: 10px; border: none; border-radius: 8px; font-weight: 700; font-size: 0.95rem; cursor: pointer; color: #fff; }
+    .btn-preparar { background: #2563eb; }
+    .btn-listo    { background: var(--green); }
+    .btn-entregar { background: var(--primary); }
+    .kds-badge { padding: 2px 8px; border-radius: 99px; font-size: 0.75rem; background: #e2e8f0; color: var(--primary); }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Centro Recreativo Sardina · POS</h1>
+  <div class="nav-tabs">
+    <button id="tab-pos" class="active" onclick="cambiarVista('pos')">Mesas / Pedido</button>
+    <button id="tab-kds" onclick="cambiarVista('kds')">Comandas Cocina (<span id="kds-count">0</span>)</button>
+  </div>
+</header>
+
+<div class="container">
+  <!-- VISTA POS -->
+  <section id="vista-pos" class="pos-layout">
+    <div class="panel">
+      <div class="controls-row">
+        <input type="text" id="buscar-prod" placeholder="Buscar producto..." oninput="renderProductos()" />
+      </div>
+      <div id="cat-bar" class="cat-bar"></div>
+      <div id="prod-grid" class="prod-grid"></div>
+    </div>
+
+    <div class="panel">
+      <div class="order-meta">
+        <select id="mesa-select" onchange="cargarMesa()">
+          <option value="Mesa 1">Mesa 1</option>
+          <option value="Mesa 2">Mesa 2</option>
+          <option value="Mesa 3">Mesa 3</option>
+          <option value="Mesa 4">Mesa 4</option>
+          <option value="Mesa 5">Mesa 5</option>
+          <option value="Mesa 6">Mesa 6</option>
+          <option value="Mesa 7">Mesa 7</option>
+          <option value="Mesa 8">Mesa 8</option>
+          <option value="Barra">Barra</option>
+        </select>
+        <input type="text" id="mesero-input" placeholder="Mesero" value="Mesero 1" />
+      </div>
+
+      <div id="order-list" class="order-list"></div>
+
+      <div class="totals">
+        <div><span>Subtotal</span><span id="sub-total">C$0</span></div>
+        <div>
+          <label><input type="checkbox" id="chk-iva" checked onchange="renderOrden()" /> IVA (15%)</label>
+          <span id="iva-total">C$0</span>
+        </div>
+        <div class="grand"><span>Total</span><span id="grand-total">C$0</span></div>
+      </div>
+
+      <button class="btn-block btn-kitchen" onclick="enviarACocina()">Enviar a cocina (solo nuevos)</button>
+      <button class="btn-block btn-pay" onclick="cerrarCuenta()">Cobrar / Cerrar mesa</button>
+      <button class="btn-block btn-clear" onclick="limpiarMesa()">Vaciar mesa</button>
+    </div>
+  </section>
+
+  <!-- VISTA COMANDAS (KDS) -->
+  <section id="vista-kds" class="hidden">
+    <div class="panel">
+      <div class="kds-header">
+        <h2 style="margin:0;">Monitor de Comandas</h2>
+        <div class="kds-filtros">
+          <button onclick="setFiltroKDS('activas')" id="f-activas" class="activo">Activas</button>
+          <button onclick="setFiltroKDS('listo')" id="f-listo">Listas</button>
+          <button onclick="setFiltroKDS('entregado')" id="f-entregado">Historial</button>
+        </div>
+      </div>
+      <div id="kds-contenedor" class="kds-grid"></div>
+    </div>
+  </section>
+</div>
+
+<script>
+const CATEGORIAS_BARRA = ["Cervezas", "Licores", "Bebidas", "Cigarros"];
+
+const MENU_SARDINA = {
+  establecimiento: "Centro Recreativo Sardina",
+  incluyeIVA: false,
+  moneda: "C$",
+  categorias: [
+    {
+      nombre: "Cervezas",
+      productos: [
+        { nombre: "Victoria Frost", precio: 45 },
+        { nombre: "Victoria Frost Litro", precio: 75 },
+        { nombre: "Victoria Clásica", precio: 55 },
+        { nombre: "Victoria Clásica Lata", precio: 57 },
+        { nombre: "Victoria Clásica Litro", precio: 95 },
+        { nombre: "Toña", precio: 55 },
+        { nombre: "Toña Lata", precio: 57 },
+        { nombre: "Toña Litro", precio: 95 },
+        { nombre: "Toña Ultra", precio: 55 },
+        { nombre: "Toña Light", precio: 55 },
+        { nombre: "Boreal", precio: 65 },
+        { nombre: "Miller Lite", precio: 65 },
+        { nombre: "Sol", precio: 80 },
+        { nombre: "Heineken", precio: 85 },
+        { nombre: "Heineken 0.0", precio: 85 },
+        { nombre: "Paulaner", precio: 100 },
+        { nombre: "Smirnoff Ice", precio: 90 },
+        { nombre: "Bamboo 350ml", precio: 60 },
+        { nombre: "Bamboo 473ml", precio: 72 },
+        { nombre: "Spark", precio: 57 },
+        { nombre: "Adán & Eva", precio: 60 },
+        { nombre: "Cubetazo Victoria Frost", precio: null, precioAbierto: true },
+        { nombre: "Cubetazo Victoria Clásica", precio: null, precioAbierto: true },
+        { nombre: "Cubetazo Toña / Toña Light", precio: null, precioAbierto: true },
+        { nombre: "Michelada preparada", precio: null, precioAbierto: true },
+        { nombre: "Chelada preparada", precio: null, precioAbierto: true }
+      ]
+    },
+    {
+      nombre: "Licores",
+      productos: [
+        { nombre: "Johnnie Walker Rojo - Trago", precio: 120 },
+        { nombre: "Johnnie Walker Rojo - 1/4", precio: 600 },
+        { nombre: "Johnnie Walker Rojo - 1/2", precio: 1000 },
+        { nombre: "Johnnie Walker Rojo - Botella", precio: 1800 },
+        { nombre: "Johnnie Walker Negro - Trago", precio: 160 },
+        { nombre: "Johnnie Walker Negro - 1/4", precio: 950 },
+        { nombre: "Johnnie Walker Negro - 1/2", precio: 1900 },
+        { nombre: "Johnnie Walker Negro - Botella", precio: 3800 },
+        { nombre: "Chivas Regal - 1/4", precio: 950 },
+        { nombre: "Chivas Regal - 1/2", precio: 1900 },
+        { nombre: "Chivas Regal - Botella", precio: 3800 },
+        { nombre: "Finlandia - Trago", precio: 120 },
+        { nombre: "Finlandia - 1/4", precio: 600 },
+        { nombre: "Finlandia - 1/2", precio: 1000 },
+        { nombre: "Finlandia - Botella", precio: 1800 },
+        { nombre: "Stolichnaya - Trago", precio: 120 },
+        { nombre: "Stolichnaya - 1/4", precio: 600 },
+        { nombre: "Stolichnaya - 1/2", precio: 1000 },
+        { nombre: "Stolichnaya - Botella", precio: 1800 },
+        { nombre: "Tequila Jimador - Trago", precio: 120 },
+        { nombre: "Tequila Jimador - 1/4", precio: 600 },
+        { nombre: "Tequila Jimador - 1/2", precio: 1000 },
+        { nombre: "Tequila Jimador - Botella", precio: 1800 },
+        { nombre: "Ron FDC 18 años - Trago", precio: 150 },
+        { nombre: "Ron FDC 18 años - 1/4", precio: 650 },
+        { nombre: "Ron FDC 18 años - 1/2", precio: 1250 },
+        { nombre: "Ron FDC 18 años - Botella", precio: 2400 },
+        { nombre: "Ron FDC 12 años - Trago", precio: 150 },
+        { nombre: "Ron FDC 12 años - 1/4", precio: 500 },
+        { nombre: "Ron FDC 12 años - 1/2", precio: 1000 },
+        { nombre: "Ron FDC 12 años - Botella", precio: 1700 },
+        { nombre: "Ron FDC Cristalino - Trago", precio: 150 },
+        { nombre: "Ron FDC Cristalino - 1/4", precio: 500 },
+        { nombre: "Ron FDC Cristalino - 1/2", precio: 700 },
+        { nombre: "Ron FDC Cristalino - Botella", precio: 1300 },
+        { nombre: "Ultra Lite - Trago", precio: 55 },
+        { nombre: "Ultra Lite - 1/4", precio: 200 },
+        { nombre: "Ultra Lite - 1/2", precio: 330 },
+        { nombre: "Ultra Lite - Botella", precio: 615 },
+        { nombre: "Extra Lite - Trago", precio: 55 },
+        { nombre: "Extra Lite - 1/4", precio: 220 },
+        { nombre: "Extra Lite - 1/2", precio: 355 },
+        { nombre: "Extra Lite - Botella", precio: 665 },
+        { nombre: "Gran Reserva - Trago", precio: 60 },
+        { nombre: "Gran Reserva - 1/4", precio: 250 },
+        { nombre: "Gran Reserva - 1/2", precio: 430 },
+        { nombre: "Gran Reserva - Botella", precio: 835 },
+        { nombre: "Vino Tinto y Blanco - Botella", precio: 650 },
+        { nombre: "Vino Tinto y Blanco Especiales - Botella", precio: 950 }
+      ]
+    },
+    {
+      nombre: "Bebidas",
+      productos: [
+        { nombre: "Agua Fuente Pura", precio: 35 },
+        { nombre: "Agua Gasificada", precio: 40 },
+        { nombre: "Prix Cola", precio: 35 },
+        { nombre: "Jugo Kerns", precio: 35 },
+        { nombre: "Jugo Tropical", precio: 35 },
+        { nombre: "Gaseosas", precio: 35 },
+        { nombre: "Jugos de botellas", precio: 35 },
+        { nombre: "Té frío o caliente", precio: 35 },
+        { nombre: "Refresco natural", precio: 35 },
+        { nombre: "Limonada", precio: 40 },
+        { nombre: "Café", precio: 35 },
+        { nombre: "Café con leche", precio: 50 }
+      ]
+    },
+    {
+      nombre: "Entradas",
+      productos: [
+        { nombre: "Frijoles con crema o queso", precio: 180 },
+        { nombre: "Frijoles con crema y queso", precio: 190 },
+        { nombre: "Frijoles con chorizo", precio: 220 },
+        { nombre: "Maduro con crema o queso", precio: 180 },
+        { nombre: "Maduro con crema y queso", precio: 190 },
+        { nombre: "Papas con crema", precio: 160 },
+        { nombre: "Papas con queso", precio: 170 },
+        { nombre: "Tostones con queso", precio: 180 },
+        { nombre: "Repochetas", precio: 180 },
+        { nombre: "Gallopinto con carne desmenuzada", precio: 220 },
+        { nombre: "Arroz aguado con pollo o cerdo", precio: 220 },
+        { nombre: "Arroz con chorizo", precio: 220 },
+        { nombre: "Tostones con bolitas de carne", precio: 190 },
+        { nombre: "Tostones mixtos", precio: 190 },
+        { nombre: "Tacos carne de res o pollo", precio: 200 }
+      ]
+    },
+    {
+      nombre: "Bocas",
+      productos: [
+        { nombre: "Cerdo frito", precio: 230 },
+        { nombre: "Cerdo asado", precio: 230 },
+        { nombre: "Costillas de cerdo (asadas, fritas o BBQ)", precio: 270 },
+        { nombre: "Carne res asada", precio: 250 },
+        { nombre: "Hígado asado, entomatado", precio: 200 },
+        { nombre: "Corazón asado", precio: 230 },
+        { nombre: "Alas picantes, BBQ o rostizadas", precio: 240 },
+        { nombre: "Pollo asado o rostizado", precio: 230 },
+        { nombre: "Churros de pollo", precio: 230 },
+        { nombre: "Bistec encebollado", precio: 260 }
+      ]
+    },
+    {
+      nombre: "Fritanga",
+      productos: [
+        { nombre: "Tajadas con queso", precio: 190 },
+        { nombre: "Tajadas con res", precio: 260 },
+        { nombre: "Tajadas con cerdo", precio: 250 },
+        { nombre: "Tajadas con pollo", precio: 250 }
+      ]
+    },
+    {
+      nombre: "A la carta",
+      productos: [
+        { nombre: "Lomo de cerdo empanizado", precio: 360 },
+        { nombre: "Lomo de cerdo a la plancha o asado", precio: 360 },
+        { nombre: "Brocheta de cerdo o pollo", precio: 370 },
+        { nombre: "Cerdo asado o frito", precio: 360 },
+        { nombre: "Costilla de cerdo (asada, frita o BBQ)", precio: 480 },
+        { nombre: "Lomo de costilla (res, plancha, asado)", precio: 480 },
+        { nombre: "Lomo de res a la plancha", precio: 450 },
+        { nombre: "Brocheta de res", precio: 430 },
+        { nombre: "Carne de res asada", precio: 410 },
+        { nombre: "Bistec encebollado o entomatado", precio: 420 },
+        { nombre: "Churros de pollo", precio: 360 },
+        { nombre: "Corazón asado", precio: 360 },
+        { nombre: "Hígado asado o entomatado", precio: 330 },
+        { nombre: "Lengua en salsa", precio: 440 },
+        { nombre: "Churrasco", precio: 450 },
+        { nombre: "Jalapeño", precio: 450 },
+        { nombre: "Pollo asado", precio: 360 },
+        { nombre: "Pollo rostizado", precio: 360 },
+        { nombre: "Filete de pollo a la plancha", precio: 370 },
+        { nombre: "Alas de pollo (picante, rostizada o BBQ)", precio: 370 },
+        { nombre: "Nachos de pollo o de res", precio: 360 }
+      ]
+    },
+    {
+      nombre: "Especiales de la casa",
+      productos: [
+        { nombre: "Plato variado especial", precio: 1080 },
+        { nombre: "Variado mediano", precio: 760 }
+      ]
+    },
+    {
+      nombre: "Combo de niños",
+      productos: [
+        { nombre: "Hamburguesas con papas", precio: 170 },
+        { nombre: "Combo de pollo con papas", precio: 170 },
+        { nombre: "Hot Dog combo", precio: 170 }
+      ]
+    },
+    {
+      nombre: "Mariscos",
+      productos: [
+        { nombre: "Pescado frito (Salsa a la Tipitapa)", precio: null, precioAbierto: true },
+        { nombre: "Camarones en salsa o al ajillo", precio: 460 },
+        { nombre: "Camarones empanizados o a la plancha", precio: 460 },
+        { nombre: "Arroz con camarones", precio: 460 },
+        { nombre: "Langosta al ajillo o en salsa", precio: 460 },
+        { nombre: "Langosta a la plancha", precio: 470 },
+        { nombre: "Filete de pescado (plancha o ajillo)", precio: 400 },
+        { nombre: "Churros de pescados", precio: 410 }
+      ]
+    },
+    {
+      nombre: "Sopas",
+      productos: [
+        { nombre: "Sopa de Res", precio: 180 },
+        { nombre: "Sopa de Pollo", precio: 180 },
+        { nombre: "Sopa de Mariscos", precio: 470 }
+      ]
+    },
+    {
+      nombre: "Cocteles",
+      productos: [
+        { nombre: "Coctel de Conchas", precio: 220 },
+        { nombre: "Coctel de Camarones", precio: 230 }
+      ]
+    },
+    {
+      nombre: "Extras",
+      productos: [
+        { nombre: "Arroz", precio: 40 },
+        { nombre: "Ensalada", precio: 50 },
+        { nombre: "Tostones", precio: 50 },
+        { nombre: "Maduro", precio: 50 },
+        { nombre: "Papas", precio: 50 },
+        { nombre: "Queso", precio: 50 },
+        { nombre: "Crema", precio: 30 },
+        { nombre: "Chimichurri", precio: 50 },
+        { nombre: "Frijoles", precio: 50 },
+        { nombre: "Gallo Pinto", precio: 50 },
+        { nombre: "Salsa Jalapeña", precio: 50 },
+        { nombre: "Salsa Rosada", precio: 30 },
+        { nombre: "Extra Hielo", precio: 30 },
+        { nombre: "Extra Limón", precio: 20 },
+        { nombre: "Extra Chile", precio: 30 }
+      ]
+    },
+    {
+      nombre: "Cigarros",
+      productos: [
+        { nombre: "Presentación 10 unidades", precio: 120 },
+        { nombre: "Fósforos", precio: 6 }
+      ]
+    }
+  ]
+};
+
+const KEY_MESAS = "sardina_mesas_v1";
+const KEY_COMANDAS = "sardina_comandas_v1";
+
+let catActiva = MENU_SARDINA.categorias[0].nombre;
+let filtroKDS = "activas";
+
+function getMesas() { return JSON.parse(localStorage.getItem(KEY_MESAS) || "{}"); }
+function saveMesas(data) { localStorage.setItem(KEY_MESAS, JSON.stringify(data)); }
+function getComandas() { return JSON.parse(localStorage.getItem(KEY_COMANDAS) || "[]"); }
+function saveComandas(lista) { localStorage.setItem(KEY_COMANDAS, JSON.stringify(lista)); }
+
+function cambiarVista(vista) {
+  document.getElementById("vista-pos").classList.toggle("hidden", vista !== "pos");
+  document.getElementById("vista-kds").classList.toggle("hidden", vista !== "kds");
+  document.getElementById("tab-pos").classList.toggle("active", vista === "pos");
+  document.getElementById("tab-kds").classList.toggle("active", vista === "kds");
+  if (vista === "kds") renderComandas();
+}
+
+function renderCategorias() {
+  const bar = document.getElementById("cat-bar");
+  bar.innerHTML = MENU_SARDINA.categorias.map(c => `
+    <button class="${c.nombre === catActiva ? 'active' : ''}" onclick="seleccionarCat('${c.nombre}')">${c.nombre}</button>
+  `).join("");
+}
+
+function seleccionarCat(nombre) {
+  catActiva = nombre;
+  renderCategorias();
+  renderProductos();
+}
+
+function renderProductos() {
+  const q = document.getElementById("buscar-prod").value.trim().toLowerCase();
+  const grid = document.getElementById("prod-grid");
+  let items = [];
+
+  if (q) {
+    MENU_SARDINA.categorias.forEach(c => {
+      c.productos.forEach(p => {
+        if (p.nombre.toLowerCase().includes(q)) items.push({ ...p, categoria: c.nombre });
+      });
+    });
+  } else {
+    const cat = MENU_SARDINA.categorias.find(c => c.nombre === catActiva);
+    if (cat) items = cat.productos.map(p => ({ ...p, categoria: cat.nombre }));
+  }
+
+  grid.innerHTML = items.map(p => `
+    <div class="prod-card" onclick='agregarProducto(${JSON.stringify(p.nombre)}, ${p.precio}, ${JSON.stringify(p.categoria)})'>
+      <div class="prod-name">${p.nombre}</div>
+      ${p.precio !== null
+        ? `<div class="prod-price">C$${p.precio}</div>`
+        : `<div class="prod-pending">Precio abierto</div>`}
+    </div>
+  `).join("");
+}
+
+function agregarProducto(nombre, precio, categoria) {
+  if (precio === null) {
+    const entrada = prompt(`Ingresá el precio en C$ para "${nombre}":`);
+    if (!entrada) return;
+    const num = parseFloat(entrada);
+    if (isNaN(num) || num <= 0) return alert("Precio inválido.");
+    precio = num;
+  }
+
+  const mesa = document.getElementById("mesa-select").value;
+  const mesas = getMesas();
+  if (!mesas[mesa]) mesas[mesa] = [];
+
+  // Si ya hay un ítem igual NO enviado, sumamos cantidad; si ya fue enviado, se agrega como nuevo
+  const existente = mesas[mesa].find(i => i.nombre === nombre && i.precio === precio && !i.enviadoCocina);
+  if (existente) {
+    existente.qty += 1;
+  } else {
+    mesas[mesa].push({
+      id: Date.now() + Math.random(),
+      nombre,
+      precio,
+      categoria,
+      qty: 1,
+      nota: "",
+      enviadoCocina: false
+    });
+  }
+
+  saveMesas(mesas);
+  renderOrden();
+}
+
+function cambiarQty(id, delta) {
+  const mesa = document.getElementById("mesa-select").value;
+  const mesas = getMesas();
+  const lista = mesas[mesa] || [];
+  const idx = lista.findIndex(i => i.id === id);
+  if (idx === -1) return;
+
+  lista[idx].qty += delta;
+  if (lista[idx].qty <= 0) lista.splice(idx, 1);
+
+  mesas[mesa] = lista;
+  saveMesas(mesas);
+  renderOrden();
+}
+
+function editarNota(id) {
+  const mesa = document.getElementById("mesa-select").value;
+  const mesas = getMesas();
+  const item = (mesas[mesa] || []).find(i => i.id === id);
+  if (!item) return;
+  const nota = prompt(`Nota para "${item.nombre}" (ej: sin cebolla, término medio):`, item.nota || "");
+  if (nota !== null) {
+    item.nota = nota.trim();
+    saveMesas(mesas);
+    renderOrden();
+  }
+}
+
+function cargarMesa() { renderOrden(); }
+
+function renderOrden() {
+  const mesa = document.getElementById("mesa-select").value;
+  const lista = getMesas()[mesa] || [];
+  const cont = document.getElementById("order-list");
+
+  if (lista.length === 0) {
+    cont.innerHTML = `<p style="color:#64748b;text-align:center;font-size:0.88rem;">Mesa vacía. Tocá un producto para agregar.</p>`;
+  } else {
+    cont.innerHTML = lista.map(it => {
+      const esBarra = CATEGORIAS_BARRA.includes(it.categoria);
+      return `
+        <div class="order-item">
+          <div style="flex:1;">
+            <strong>${it.nombre}</strong>
+            ${esBarra ? `<span class="barra-tag">Barra</span>` : (it.enviadoCocina ? `<span class="enviado-tag">Enviado</span>` : ``)}
+            <div style="font-size:0.78rem;color:#64748b;">
+              C$${it.precio} c/u · Subtotal: C$${it.precio * it.qty}
+              ${!esBarra && !it.enviadoCocina ? `· <a href="#" onclick="editarNota(${it.id});return false;">Nota</a>` : ``}
+            </div>
+            ${it.nota ? `<div style="font-size:0.78rem;color:#b45309;font-style:italic;">Nota: ${it.nota}</div>` : ``}
+          </div>
+          <div class="qty-controls">
+            <button onclick="cambiarQty(${it.id}, -1)">-</button>
+            <span>${it.qty}</span>
+            <button onclick="cambiarQty(${it.id}, 1)">+</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  const subtotal = lista.reduce((s, i) => s + (i.precio * i.qty), 0);
+  const aplicarIva = document.getElementById("chk-iva").checked;
+  const iva = aplicarIva ? Math.round(subtotal * 0.15) : 0;
+  document.getElementById("sub-total").textContent = `C$${subtotal}`;
+  document.getElementById("iva-total").textContent = `C$${iva}`;
+  document.getElementById("grand-total").textContent = `C$${subtotal + iva}`;
+}
+
+function enviarACocina() {
+  const mesa = document.getElementById("mesa-select").value;
+  const mesero = document.getElementById("mesero-input").value.trim() || "Sin nombre";
+  const mesas = getMesas();
+  const lista = mesas[mesa] || [];
+
+  // Filtrar SOLO ítems nuevos de cocina (excluyendo Cervezas, Licores, Bebidas y Cigarros)
+  const nuevosCocina = lista.filter(i => !i.enviadoCocina && !CATEGORIAS_BARRA.includes(i.categoria));
+  if (nuevosCocina.length === 0) {
+    return alert("No hay platos nuevos pendientes de enviar a cocina en esta mesa.");
+  }
+
+  const comandas = getComandas();
+  const num = String(comandas.length + 1).padStart(3, "0");
+  comandas.push({
+    id: `CMD-${num}`,
+    mesa,
+    mesero,
+    horaEnvio: Date.now(),
+    estado: "pendiente",
+    items: nuevosCocina.map(i => ({ nombre: i.nombre, qty: i.qty, nota: i.nota }))
+  });
+  saveComandas(comandas);
+
+  // Marcar como enviados en la mesa
+  nuevosCocina.forEach(i => { i.enviadoCocina = true; });
+  saveMesas(mesas);
+
+  renderOrden();
+  actualizarBadgeKDS();
+  alert(`Comanda CMD-${num} enviada a cocina (${nuevosCocina.length} ítem(s)).`);
+}
+
+function cerrarCuenta() {
+  const mesa = document.getElementById("mesa-select").value;
+  const mesas = getMesas();
+  if (!mesas[mesa] || mesas[mesa].length === 0) return alert("La mesa está vacía.");
+  const total = document.getElementById("grand-total").textContent;
+  if (confirm(`¿Cobrar ${total} y cerrar ${mesa}?`)) {
+    delete mesas[mesa];
+    saveMesas(mesas);
+    renderOrden();
+  }
+}
+
+function limpiarMesa() {
+  const mesa = document.getElementById("mesa-select").value;
+  const mesas = getMesas();
+  if (!mesas[mesa] || mesas[mesa].length === 0) return;
+  if (confirm(`¿Vaciar todos los ítems de ${mesa}?`)) {
+    delete mesas[mesa];
+    saveMesas(mesas);
+    renderOrden();
+  }
+}
+
+/* KDS */
+function actualizarBadgeKDS() {
+  const activas = getComandas().filter(c => c.estado === "pendiente" || c.estado === "preparando").length;
+  document.getElementById("kds-count").textContent = activas;
+}
+
+function setFiltroKDS(filtro) {
+  filtroKDS = filtro;
+  document.querySelectorAll(".kds-filtros button").forEach(b => b.classList.remove("activo"));
+  document.getElementById(`f-${filtro}`).classList.add("activo");
+  renderComandas();
+}
+
+function avanzarEstadoComanda(id) {
+  const lista = getComandas();
+  const cmd = lista.find(c => c.id === id);
+  if (!cmd) return;
+  if (cmd.estado === "pendiente") cmd.estado = "preparando";
+  else if (cmd.estado === "preparando") cmd.estado = "listo";
+  else if (cmd.estado === "listo") cmd.estado = "entregado";
+  saveComandas(lista);
+  actualizarBadgeKDS();
+  renderComandas();
+}
+
+function renderComandas() {
+  const cont = document.getElementById("kds-contenedor");
+  let lista = getComandas();
+  if (filtroKDS === "activas") {
+    lista = lista.filter(c => c.estado === "pendiente" || c.estado === "preparando");
+  } else {
+    lista = lista.filter(c => c.estado === filtroKDS);
+  }
+
+  if (lista.length === 0) {
+    cont.innerHTML = `<p style="color:#64748b;">No hay comandas en esta vista.</p>`;
+    return;
+  }
+
+  const ahora = Date.now();
+  cont.innerHTML = lista.map(cmd => {
+    const mins = Math.floor((ahora - cmd.horaEnvio) / 60000);
+    let claseTiempo = "";
+    if (cmd.estado !== "entregado") {
+      if (mins >= 20) claseTiempo = "tiempo-rojo";
+      else if (mins >= 11) claseTiempo = "tiempo-amarillo";
+    } else {
+      claseTiempo = "estado-entregado";
+    }
+
+    const horaTxt = new Date(cmd.horaEnvio).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    const itemsHtml = cmd.items.map(it => `
+      <li>
+        <strong>${it.qty}x</strong> ${it.nombre}
+        ${it.nota ? `<span class="kds-nota">Nota: ${it.nota}</span>` : ""}
+      </li>
+    `).join("");
+
+    let botonHtml = "";
+    if (cmd.estado === "pendiente") {
+      botonHtml = `<button class="kds-btn btn-preparar" onclick="avanzarEstadoComanda('${cmd.id}')">Iniciar preparación</button>`;
+    } else if (cmd.estado === "preparando") {
+      botonHtml = `<button class="kds-btn btn-listo" onclick="avanzarEstadoComanda('${cmd.id}')">Marcar listo</button>`;
+    } else if (cmd.estado === "listo") {
+      botonHtml = `<button class="kds-btn btn-entregar" onclick="avanzarEstadoComanda('${cmd.id}')">Entregado a mesa</button>`;
+    } else {
+      botonHtml = `<div style="text-align:center;font-size:0.85rem;color:#475569;">Entregado</div>`;
+    }
+
+    return `
+      <div class="kds-card ${claseTiempo}">
+        <div>
+          <div class="kds-top">
+            <span>${cmd.mesa} · ${cmd.id}</span>
+            <span class="kds-badge">${mins} min</span>
+          </div>
+          <div class="kds-meta">Mesero: ${cmd.mesero} · ${horaTxt} · <strong>${cmd.estado.toUpperCase()}</strong></div>
+          <ul class="kds-items">${itemsHtml}</ul>
+        </div>
+        ${botonHtml}
+      </div>
+    `;
+  }).join("");
+}
+
+setInterval(() => {
+  actualizarBadgeKDS();
+  if (!document.getElementById("vista-kds").classList.contains("hidden")) renderComandas();
+}, 30000);
+
+renderCategorias();
+renderProductos();
+renderOrden();
+actualizarBadgeKDS();
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("./sw.js").catch(err => console.log("SW error:", err));
+}
+</script>
+</body>
+</html>
