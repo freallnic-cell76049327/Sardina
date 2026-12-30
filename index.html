@@ -191,7 +191,7 @@ var CONFIG = {
  meseros: ['Mesero 1', 'Mesero 2', 'Barra', 'Salón'],
  pinAdmin: '1234'
 };
-var ES_ADMIN = sessionStorage.getItem('sardina_admin') === '1';
+var ES_ADMIN = localStorage.getItem('sardina_admin') === '1';
 
 function actualizarBotonesAdmin(){
  document.querySelectorAll('#nav .solo-admin').forEach(function(b){
@@ -203,7 +203,7 @@ function autorizarAdmin(callback){
  var pin = window.prompt('PIN de administrador');
  if(pin === CONFIG.pinAdmin){
   ES_ADMIN = true;
-  sessionStorage.setItem('sardina_admin', '1');
+  localtorage.setItem('sardina_admin', '1');
   actualizarBotonesAdmin();
   if(typeof callback === 'function') callback();
  }else if(pin !== null){
@@ -215,7 +215,7 @@ actualizarBotonesAdmin();
 function toggleAdmin(){
  if(ES_ADMIN){
   ES_ADMIN = false;
-  sessionStorage.removeItem('sardina_admin');
+  localStorage.removeItem('sardina_admin');
   actualizarBotonesAdmin();
   if(VIEW !== 'mesas' && VIEW !== 'cocina') go('mesas');
   else render();
