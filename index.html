@@ -191,7 +191,7 @@ var CONFIG = {
  meseros: ['Mesero 1', 'Mesero 2', 'Barra', 'Salón'],
  pinAdmin: '1234'
 };
-var ES_ADMIN = localStorage.getItem('sardina_admin') === '1';
+var ES_ADMIN = localSltorage.getItem('sardina_admin') === '1';
 
 function actualizarBotonesAdmin(){
  document.querySelectorAll('#nav .solo-admin').forEach(function(b){
